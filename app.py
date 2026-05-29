@@ -14,6 +14,7 @@ choice = st.sidebar.selectbox("Navigate System Modules", menu)
 def get_db_connection():
     return sqlite3.connect('procurement_center.db')
 
+# Database Initialization
 conn = get_db_connection()
 cursor = conn.cursor()
 cursor.execute('CREATE TABLE IF NOT EXISTS schedules (token_id INTEGER PRIMARY KEY AUTOINCREMENT, farmer_name TEXT, vehicle_no TEXT, scheduled_time TEXT, status TEXT)')
@@ -24,9 +25,17 @@ conn.close()
 if choice == "Dashboard & Control Center":
     st.subheader("📊 Operational Control Center")
     conn = get_db_connection()
+    
+    # Safely fetch total vehicles
     total_vehicles = len(pd.read_sql("SELECT * FROM schedules", conn))
-    total_bags = int(pd.read_sql("SELECT SUM(total_bags_counted) FROM warehouse_inventory", conn).iloc[0].fillna(0))
-    damaged_bags = int(pd.read_sql("SELECT SUM(damaged_bags) FROM warehouse_inventory", conn).iloc[0].fillna(0))
+    
+    # FIXED: Handled empty/NULL SQL responses cleanly by using aliases and applying fillna properly
+    df_bags = pd.read_sql("SELECT SUM(total_bags_counted) as total FROM warehouse_inventory", conn)
+    df_damaged = pd.read_sql("SELECT SUM(damaged_bags) as total FROM warehouse_inventory", conn)
+    
+    total_bags = int(df_bags["total"].fillna(0).iloc[0])
+    damaged_bags = int(df_damaged["total"].fillna(0).iloc[0])
+    
     conn.close()
     
     col1, col2, col3 = st.columns(3)

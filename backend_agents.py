@@ -8,7 +8,7 @@ Original file is located at
 """
 
 # Install Ultralytics for YOLO object detection
-!pip install ultralytics -q
+pip install ultralytics -q
 # Install Roboflow to download the realistic gunny bag dataset
 !pip install roboflow -q
 
